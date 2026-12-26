@@ -28,6 +28,17 @@
       "source": "https://www.skatteetaten.no/satser/bilgodtgjorelse-kilometergodtgjorelse/"
     },
     {
+      "region": "NO",
+      "validFrom": "2027-01-01",
+      "currencyCode": "NOK",
+      "allowancePerKm": 5.71,
+      "deductionPerKm": 3.5,
+      "passengerPerKm": 1.0,
+      "equipmentPerKm": 1.0,
+      "forestRoadPerKm": 1.0,
+      "source": "https://www.regjeringen.no/no/tema/arbeidsliv/Statlig-arbeidsgiverpolitikk/statens-personalhandbok/sph-meldinger/2026/pm-2026-11/id3197897/"
+    },
+    {
       "region": "SE",
       "validFrom": "2025-01-01",
       "currencyCode": "SEK",
@@ -62,6 +73,16 @@
       "upperTierFromKm": 20000,
       "upperTierPerKm": 2.28,
       "source": "https://skat.dk/en-us/businesses/employees-and-pay/transport-allowance/taxable-and-tax-free-transport-allowance"
+    },
+    {
+      "region": "DK",
+      "validFrom": "2027-01-01",
+      "currencyCode": "DKK",
+      "allowancePerKm": 4.13,
+      "deductionPerKm": 4.13,
+      "upperTierFromKm": 20000,
+      "upperTierPerKm": 2.44,
+      "source": "https://sktst.dk/nyheder-og-pressemeddelelser/skatteraadet-fastsaetter-satser-for-koersel-i-2027"
     }
   ]
 }
