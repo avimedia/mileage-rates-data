@@ -1,8 +1,8 @@
 name: Check for next year's rates
 on:
   schedule:
-    # Mondays at 07:00 UTC, October to February.
-    - cron: '0 7 * 10-12,1-2 1'
+    # Mondays at 07:00 UTC all year: the state's rate can also change in the middle of a year.
+    - cron: '0 7 * * 1'
   workflow_dispatch: {}
 jobs:
   check:
@@ -23,7 +23,14 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TITLE="New mileage rates may be published"
-          if gh issue list --state open --search "in:title \"$TITLE\"" --json title --jq '.[].title' | grep -qxF "$TITLE"; then exit 0; fi
+          NUMBER=$(gh issue list --state open --json number,title | jq -r --arg t "$TITLE" 'map(select(.title == $t))[0].number // empty')
+          if [ -n "$NUMBER" ]; then
+            # Comment only with findings the issue doesn't mention yet.
+            gh issue view "$NUMBER" --json body,comments --jq '.body, .comments[].body' > seen.txt
+            grep -vxFf seen.txt report.txt > new.txt || true
+            if [ -s new.txt ]; then gh issue comment "$NUMBER" --body-file new.txt; fi
+            exit 0
+          fi
           gh issue create --title "$TITLE" --body "$(cat report.txt)
 
           Add the new entries to docs/MileageRates.json (see README), then copy the file into the app."
