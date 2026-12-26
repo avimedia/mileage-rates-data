@@ -41,6 +41,19 @@ def check_state_rate(rates):
                 yield f"NO: {GOV + link} sets the state rate to {rate} kr/km, which the feed doesn't have"
 
 
+def check_state_rate_at_skatteetaten(rates):
+    """Skatteetaten repeats the state rate in a note. It comes later than the message, but regjeringen.no
+    answers 403 to GitHub's servers, so this is what works from the scheduled run."""
+    known = {round(r["allowancePerKm"], 2) for r in rates if r["region"] == "NO"}
+    url = YEAR_PAGES["NO"]
+    found = re.findall(r"Statens sats for kjøregodtgjørelse.{0,120}?(\d+,\d+) kroner per kilometer", text_of(fetch(url)))
+    if not found:
+        yield f"NO: found no state rate on {url}; the page may have changed"
+    for rate in found:
+        if float(rate.replace(",", ".")) not in known:
+            yield f"NO: {url} gives the state rate as {rate} kr/km, which the feed doesn't have"
+
+
 def check_year_pages(rates):
     for region, url in YEAR_PAGES.items():
         if any(r["region"] == region and r["validFrom"] >= f"{target}-01-01" for r in rates):
@@ -56,10 +69,11 @@ def check_year_pages(rates):
 
 
 rates = json.load(open(FEED))["rates"]
-try:
-    for finding in check_state_rate(rates):
-        print(finding)
-except Exception as error:
-    print(f"NO: could not check the personalmeldinger ({error}); the page may have moved")
+for name, check in (("the personalmeldinger", check_state_rate), ("Skatteetaten's state rate", check_state_rate_at_skatteetaten)):
+    try:
+        for finding in check(rates):
+            print(finding)
+    except Exception as error:
+        print(f"NO: could not check {name} ({error})")
 for finding in check_year_pages(rates):
     print(finding)
